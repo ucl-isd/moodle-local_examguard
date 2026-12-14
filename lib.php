@@ -45,7 +45,10 @@ function local_examguard_coursemodule_validation($fromform, $fields) {
             !has_capability('moodle/site:config', context_system::instance()) &&
             manager::should_prevent_course_editing($fields['course'])
         ) {
-            return ['examguard' => get_string('error:course_editing_banned', 'local_examguard')];
+            // Show the message at the top of the page, as the form only shows errors for its own elements.
+            $message = get_string('error:course_editing_banned', 'local_examguard');
+            notification::add($message, notification::ERROR);
+            return ['examguard' => $message];
         }
     } catch (Exception $e) {
         // Show error message when exception is caught.
