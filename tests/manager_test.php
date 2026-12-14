@@ -60,8 +60,7 @@ final class manager_test extends advanced_testcase {
 
         $this->category = $this->getDataGenerator()->create_category();
         $this->course = $this->getDataGenerator()->create_course(['category' => $this->category->id]);
-        $student = $this->getDataGenerator()->create_user();
-        $this->getDataGenerator()->enrol_user($student->id, $this->course->id, 'student');
+        $this->getDataGenerator()->create_and_enrol($this->course, 'student');
 
         // Create the quiz as admin, as the exam check on creation only counts activities visible to the current user.
         $this->setAdminUser();
@@ -74,9 +73,9 @@ final class manager_test extends advanced_testcase {
     }
 
     /**
-     * Test the quiz creation starts the ban when the course has students.
+     * Test the quiz creation creates the ban record when the course has students.
      */
-    public function test_quiz_creation_starts_ban(): void {
+    public function test_quiz_creation_creates_ban_record(): void {
         global $DB;
 
         $this->assertTrue($DB->record_exists('local_examguard', ['courseid' => $this->course->id]));

@@ -16,6 +16,7 @@
 
 namespace local_examguard\local;
 
+use context_course;
 use core\hook\output\before_standard_top_of_body_html_generation;
 use core\notification;
 use local_examguard\manager;
@@ -60,7 +61,8 @@ class hook_callbacks {
                         // Catch editing users who were not banned when the ban started, e.g. enrolled mid-exam.
                         // Site admins bypass role restrictions, so they keep editing and get no role.
                         if (!$issiteadmin) {
-                            manager::assign_examguard_role($PAGE->course->id, $USER->id);
+                            $coursecontext = context_course::instance($PAGE->course->id);
+                            role_assign(manager::get_examguard_roleid(), $USER->id, $coursecontext->id);
                         }
                         manager::show_notfication_banner($activeexamactivities);
 

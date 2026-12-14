@@ -270,14 +270,20 @@ class manager {
     }
 
     /**
-     * Assign the exam guard role to a user in the course, does nothing if already assigned.
+     * Get the exam guard role id.
      *
-     * @param int $courseid The course id.
-     * @param int $userid The user id.
-     * @return void
+     * @return int
+     * @throws \moodle_exception
      */
-    public static function assign_examguard_role(int $courseid, int $userid): void {
-        role_assign(self::get_examguard_roleid(), $userid, context_course::instance($courseid)->id);
+    public static function get_examguard_roleid(): int {
+        global $DB;
+
+        $roleid = $DB->get_field('role', 'id', ['shortname' => 'localexamguard']);
+        if (empty($roleid)) {
+            throw new \moodle_exception('error:role_not_exists', 'local_examguard');
+        }
+
+        return $roleid;
     }
 
     /**
@@ -328,22 +334,5 @@ class manager {
         }
 
         return $cmids;
-    }
-
-    /**
-     * Get the exam guard role id.
-     *
-     * @return int
-     * @throws \moodle_exception
-     */
-    private static function get_examguard_roleid(): int {
-        global $DB;
-
-        $roleid = $DB->get_field('role', 'id', ['shortname' => 'localexamguard']);
-        if (empty($roleid)) {
-            throw new \moodle_exception('error:role_not_exists', 'local_examguard');
-        }
-
-        return $roleid;
     }
 }
